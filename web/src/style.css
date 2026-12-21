@@ -1,0 +1,263 @@
+/* 峠の通信簿の見た目 */
+:root {
+  --ink: #1c2430;
+  --muted: #5d6675;
+  --line: #dfe3e8;
+  --surface: #ffffff;
+  --soft: #f3f5f8;
+  --accent: #14213d;
+  --accent-soft: #e6eaf3;
+  --c0: #c9ccd1;
+  --c1: #f2c94c;
+  --c2: #f2994a;
+  --c3: #c0262d;
+  --sidebar: 372px;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  display: grid; grid-template-columns: var(--sidebar) 1fr;
+  font-family: system-ui, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
+  font-size: 14px; line-height: 1.55; color: var(--ink);
+}
+button { font: inherit; color: inherit; }
+
+/* ---- 左の列 ---- */
+/* 画面が低くて、上の部分（題・ボタン・凡例）と順位表が入りきらないときは、左の列ごとスクロールする */
+#sidebar { display: flex; flex-direction: column; min-height: 0; height: 100vh; overflow-y: auto; background: var(--surface); border-right: 1px solid var(--line); }
+#head { padding: 16px 18px 12px; border-bottom: 1px solid var(--line); }
+#brand { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; } /* 列が狭いときは、県の選択欄を次の行に送る */
+#brand h1 { flex: none; }
+#brand #prefs { flex: 1 1 92px; min-width: 92px; max-width: 116px; margin-left: auto; }
+/* 2 つのページ（地図、自分の道）を切り替えるタブ。題の横に置く */
+.pages { display: inline-grid; grid-auto-flow: column; gap: 2px; flex: none; padding: 2px; border-radius: 8px; background: var(--soft); }
+.pages a { padding: 3px 7px; border-radius: 6px; font-size: 12px; font-weight: 600; line-height: 1.5; color: var(--muted); text-decoration: none; white-space: nowrap; }
+.pages a:hover { color: var(--ink); }
+.pages a[aria-current="page"] { background: var(--surface); color: var(--accent); box-shadow: 0 1px 3px rgba(20, 33, 61, 0.18); }
+.pages a:focus-visible { outline: 2px solid #3b6fd4; outline-offset: 1px; }
+#head h1 { margin: 0; font-size: 17px; letter-spacing: 0.01em; white-space: nowrap; }
+#prefs {
+  flex: none; padding: 6px 24px 6px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--soft);
+  font: inherit; font-weight: 700; color: var(--accent); cursor: pointer;
+}
+#prefs:hover { border-color: #b9c0cc; }
+#prefs:focus-visible { outline: 2px solid #3b6fd4; outline-offset: 1px; }
+.field { margin-top: 12px; }
+.field > .name { display: block; margin-bottom: 5px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; padding: 3px; background: var(--soft); border-radius: 9px; }
+.seg button, .seg a {
+  display: block; padding: 7px 8px; border: 0; border-radius: 7px; background: transparent;
+  text-align: center; text-decoration: none; color: var(--muted); font-weight: 600; cursor: pointer;
+}
+.seg button:hover, .seg a:hover { color: var(--ink); }
+/* モードの切り替え（3 つまで）。左の列が狭くても 1 行に収まるよう、文字と余白を少し小さくする。
+   列は、文字が 1 行に収まる幅を最低にして、余りを均等に分ける。文字の大きさは、列の幅に合わせて 13 px から 12 px まで縮める */
+#view-field .seg { grid-auto-columns: minmax(max-content, 1fr); }
+#view-field .seg button { padding: 6px 3px; font-size: clamp(12px, calc((var(--sidebar) - 66px) / 14.5), 13px); line-height: 1.35; white-space: nowrap; }
+#view-field .seg button[hidden] { display: none; }
+.seg [aria-pressed="true"], .seg [aria-current="true"] { background: var(--surface); color: var(--accent); box-shadow: 0 1px 3px rgba(20, 33, 61, 0.18); }
+.seg button:focus-visible, .seg a:focus-visible, .row:focus-visible, .cell:focus-visible, #close:focus-visible { outline: 2px solid #3b6fd4; outline-offset: 1px; }
+.field[hidden] { display: none; }
+#help { flex: none; width: 22px; height: 22px; padding: 0; border: 1px solid var(--line, #d5d8de); border-radius: 50%; background: #fff; color: var(--muted); font-size: 12px; font-weight: 700; line-height: 1; cursor: pointer; }
+#help[aria-expanded="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+#help-body { margin: 8px 0 0; padding: 10px 12px; border-radius: 8px; background: #f3f4f7; font-size: 12px; color: var(--muted); }
+#help-body p { margin: 0; }
+/* 隠した段落を飛ばして、見えている段落の間だけを空ける */
+#help-body > :not([hidden]) ~ :not([hidden]) { margin-top: 6px; }
+#help-body div > p + p { margin-top: 6px; }
+#help-body p[hidden], #help-body div[hidden] { display: none; }
+/* 計算のくわしい内容（速度の仮定、もう一方の設定での順位）。押したときだけ開く */
+details.more { margin-top: 4px; font-size: 12px; }
+details.more summary { cursor: pointer; color: var(--muted); }
+details.more h4 { margin: 10px 0 5px; font-size: 12px; color: var(--muted); }
+details.more p { margin: 0; }
+.other { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
+.other .cell { width: auto; margin-left: 4px; padding: 2px 10px; }
+
+#legend { padding: 12px 18px; border-bottom: 1px solid var(--line); }
+#legend .name { font-size: 12px; font-weight: 700; color: var(--muted); }
+#ramp { height: 10px; margin-top: 6px; border-radius: 5px; background: linear-gradient(to right, var(--c0), var(--c1), var(--c2), var(--c3)); }
+#ticks { display: flex; justify-content: space-between; margin-top: 3px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+/* 走りにくさのモード：帯を 4 つのランクの色に区切り、その下に名前を並べる */
+#legend.steps #ramp { background: linear-gradient(to right, var(--c0) 25%, var(--c1) 25% 50%, var(--c2) 50% 75%, var(--c3) 75%); }
+#legend.steps #ticks span { flex: 1; text-align: center; }
+/* 走りにくさの区間の特徴（カードの 1〜2 行） */
+#detail .traits { margin: 6px 0 0; font-size: 12px; line-height: 1.5; color: var(--ink); }
+#symbols { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 9px 0 0; padding: 0; list-style: none; font-size: 12px; color: var(--muted); }
+#symbols li { display: flex; align-items: center; gap: 6px; }
+
+#list-head { display: flex; align-items: baseline; justify-content: space-between; padding: 12px 18px 6px; }
+#list-head h2 { margin: 0; font-size: 14px; }
+#count { font-size: 12px; color: var(--muted); }
+/* 順位表は、少なくとも 220 px（数行）の高さを持たせる（上の部分に押しつぶされて見えなくならないように） */
+#ranking { flex: 1 0 220px; min-height: 220px; margin: 0; padding: 0 8px 12px; overflow-y: auto; list-style: none; }
+.row {
+  display: grid; grid-template-columns: 32px 1fr auto; column-gap: 10px; align-items: start;
+  width: 100%; padding: 7px 10px; border: 0; border-radius: 9px; background: transparent; text-align: left; cursor: pointer;
+}
+.row:hover { background: var(--soft); }
+.row[aria-current="true"] { background: var(--accent-soft); }
+.num { min-width: 26px; height: 22px; margin-top: 1px; padding: 0 3px; border-radius: 11px; background: var(--accent); color: #fff; font: 700 12px/22px system-ui, sans-serif; text-align: center; }
+.row.minor .num { background: #8891a3; }
+.row .title { display: block; font-weight: 700; }
+.row .sub { display: block; font-size: 12px; color: var(--muted); }
+.row .score { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.row .score small { display: block; font-size: 11px; font-weight: 400; color: var(--muted); }
+.chip { display: inline-block; margin-top: 3px; padding: 0 7px; border-radius: 9px; font-size: 11px; line-height: 18px; background: var(--soft); color: var(--muted); }
+.chip.has { background: #e3eefc; color: #1f4f96; }
+.chip.narrow { background: #ece6f5; color: #4b2f7a; }
+.chip.permit { background: #fdf0d5; color: #8a5a00; }
+.chip.unpaved { background: #e6f0e1; color: #3d5a2a; }
+/* 通行止めの区間につながる（注意を引く赤系。許可制の道の橙と見分けられるよう、濃い赤の文字と縁取りにする） */
+.chip.closed { background: #fde4e4; color: #a3141b; box-shadow: inset 0 0 0 1px #e9a3a6; font-weight: 700; }
+.check { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; color: var(--ink); cursor: pointer; }
+.check input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.check input:focus-visible { outline: 2px solid #3b6fd4; outline-offset: 1px; }
+#settings .check { align-items: flex-start; line-height: 1.4; }
+#updown-field { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+#updown-field label { font-weight: 700; color: var(--ink); }
+#updown-field select { flex: 1; min-width: 0; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); font: inherit; font-size: 12px; }
+#settings summary { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; }
+#settings summary:hover { color: var(--ink); }
+#settings summary { list-style: none; }
+#settings summary::-webkit-details-marker { display: none; }
+#settings summary::before { content: "▸"; font-size: 10px; }
+#settings[open] summary::before { content: "▾"; }
+#settings[open] summary { margin-bottom: 8px; }
+#settings > div + div { margin-top: 8px; }
+#settings > div[hidden] { display: none; }
+details.field[hidden] { display: none; }
+/* 全国の表示：道ごとの色分けと道の幅の凡例を隠す（区切りの線を読み込まないため） */
+#legend-note { margin: 0; }
+#legend-note[hidden] { display: none; }
+.national #legend-note { margin-bottom: 8px; }
+#detail .where a { color: #1f4f96; }
+
+/* ---- 地図 ---- */
+#stage { position: relative; min-width: 0; height: 100vh; }
+/* 左の列の幅を変えるつまみ（列と地図の境目。ドラッグで幅を変える。ダブルクリックでもとの幅に戻す） */
+#resizer { position: absolute; top: 0; bottom: 0; left: -4px; width: 8px; z-index: 5; cursor: col-resize; touch-action: none; }
+#resizer::after { content: ""; position: absolute; top: 0; bottom: 0; left: 3px; width: 2px; background: transparent; transition: background 0.15s; }
+#resizer:hover::after, #resizer.dragging::after, #resizer:focus-visible::after { background: #3b6fd4; }
+body.resizing, body.moving { user-select: none; }
+body.resizing { cursor: col-resize; }
+/* 詳細のカードは、上の部分をつかんで動かせる */
+#detail .top { cursor: move; touch-action: none; }
+#detail .top a, #detail .top button { cursor: pointer; }
+#map { position: absolute; inset: 0; }
+.badge {
+  min-width: 24px; height: 24px; padding: 0 6px; border: 2px solid #fff; border-radius: 12px;
+  background: var(--accent); color: #fff; font: 700 12px/20px system-ui, sans-serif; cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+.badge.minor { min-width: 19px; height: 19px; padding: 0 4px; border-width: 1px; background: #5b6478; font-size: 10px; line-height: 17px; }
+.badge.current { background: var(--c3); z-index: 2; }
+.zoomed-out .badge.minor:not(.current) { display: none; }
+.pin { width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 4px solid #1f6fd6; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5); }
+
+/* ---- 選んだ道の詳細 ---- */
+/* 地図を広く隠さないよう、余白と文字を小さめにしている */
+#detail {
+  position: absolute; left: 16px; bottom: calc(var(--credit, 24px) + 12px); z-index: 2; width: min(560px, calc(100% - 32px));
+  padding: 10px 14px 9px; background: var(--surface); border-radius: 12px; box-shadow: 0 4px 18px rgba(20, 33, 61, 0.28);
+}
+#detail[hidden] { display: none; }
+#close { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border: 0; border-radius: 8px; background: transparent; font-size: 20px; line-height: 1; color: var(--muted); cursor: pointer; }
+#close:hover { background: var(--soft); color: var(--ink); }
+#detail .top { display: flex; align-items: center; gap: 10px; padding-right: 28px; }
+#detail .rank { flex: none; padding: 1px 10px; border-radius: 14px; background: var(--accent); color: #fff; font-weight: 700; font-size: 15px; white-space: nowrap; }
+#detail .rank.none { background: var(--soft); color: var(--muted); font-size: 13px; }
+#detail h3 { margin: 0; font-size: 16px; line-height: 1.3; }
+#detail .where { margin: 1px 0 0; font-size: 12px; line-height: 1.45; color: var(--muted); }
+#detail .where .chip { margin-top: 0; }
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0 0; }
+.facts div { padding: 4px 9px; border-radius: 7px; background: var(--soft); }
+.facts dt { font-size: 11px; line-height: 1.4; color: var(--muted); }
+.facts dd { margin: 0; font-size: 15px; line-height: 1.35; font-weight: 700; font-variant-numeric: tabular-nums; }
+.facts dd small { font-size: 11px; font-weight: 400; color: var(--muted); }
+/* 道の幅の 1 行と、外の地図で開くリンク */
+.meta { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; margin-top: 6px; font-size: 12px; }
+.meta:empty { display: none; }
+.meta b { font-weight: 400; color: var(--muted); }
+.outside { display: flex; gap: 10px; margin: 0 0 0 auto; }
+.outside a { color: #1f4f96; }
+.lower { margin-top: 6px; }
+.lower h4 { margin: 0 0 3px; font-size: 12px; color: var(--muted); }
+.lower p { margin: 0; font-size: 12px; }
+.cell { width: 100%; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; }
+button.cell:hover { background: var(--soft); }
+.cell[aria-current="true"] { border-color: var(--accent); background: var(--accent); color: #fff; cursor: default; }
+.cell.out { display: block; font-weight: 400; color: var(--muted); text-align: center; background: var(--soft); border-style: dashed; cursor: default; }
+dl.point { display: grid; grid-template-columns: auto 1fr; gap: 1px 10px; margin: 0; font-size: 12px; }
+dl.point dt { color: var(--muted); }
+dl.point dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 900px) {
+  :root { --sidebar: 300px; }
+}
+/* ---- スマホの幅：上に地図、下に順位表。詳細のカードは、画面の下から出るシートにする ---- */
+@media (max-width: 700px) {
+  :root { --map-h: 52dvh; }
+  body { grid-template-columns: 1fr; grid-template-rows: var(--map-h) 1fr; grid-template-areas: "stage" "side"; height: 100dvh; }
+  #stage { grid-area: stage; height: var(--map-h); }
+  #sidebar { grid-area: side; height: calc(100dvh - var(--map-h)); border-right: 0; border-top: 1px solid var(--line); }
+  #resizer { display: none; }
+  #head { padding: 10px 14px 8px; }
+  .field { margin-top: 8px; }
+  #legend { padding: 8px 14px; }
+  #list-head { padding: 8px 14px 4px; }
+  /* 詳細のカード：下の順位表の上にかぶせる（地図は隠さない）。つかんで動かす機能は使わない */
+  #detail {
+    position: fixed; left: 0 !important; right: 0; top: auto !important; bottom: 0 !important; transform: none !important;
+    width: auto; max-height: calc(100dvh - var(--map-h) + 12px); overflow-y: auto; z-index: 10;
+    padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); border-radius: 14px 14px 0 0;
+    box-shadow: 0 -4px 18px rgba(20, 33, 61, 0.25);
+  }
+  #detail .top { cursor: default; touch-action: auto; }
+  .facts dd { font-size: 14px; }
+}
+
+/* 指で押す画面では、小さいボタンとリンクを大きくする */
+@media (pointer: coarse) {
+  #close { width: 40px; height: 40px; top: 2px; right: 2px; }
+  #detail .top { padding-right: 40px; }
+  .outside a { padding: 8px 0; }
+  #settings summary { padding: 8px 12px 8px 0; }
+}
+
+/* 区間の再現（replay.js） */
+.replay-open { font-size: 13px; padding: 5px 12px; border: 1px solid var(--accent); border-radius: 6px; background: #fff; color: var(--accent); font-weight: 700; cursor: pointer; }
+dialog.replay { width: min(980px, 94vw); max-height: 94vh; overflow-y: auto; padding: 12px 18px 10px; border: none; border-radius: 10px; box-shadow: 0 8px 30px rgba(0,0,0,.3); }
+dialog.replay::backdrop { background: rgba(0,0,0,.45); }
+.replay-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.replay-head h3 { margin: 0; font-size: 15px; }
+.replay-close { font-size: 20px; line-height: 1; border: none; background: none; cursor: pointer; padding: 2px 8px; }
+.replay-views { display: flex; align-items: center; gap: 6px; margin: 8px 0 4px; flex-wrap: wrap; }
+.replay-views button { font-size: 12px; padding: 3px 10px; border: 1px solid #bbb; border-radius: 14px; background: #fff; cursor: pointer; }
+.replay-views button[aria-pressed="true"] { background: #1f4fd1; border-color: #1f4fd1; color: #fff; }
+.replay .curtain { display: block; width: 100%; background: #f6f5f1; border-radius: 6px; cursor: grab; touch-action: pan-y; }
+.replay-legend { font-size: 11px; color: var(--muted); margin: 4px 0; }
+.replay-legend .key { display: inline-block; width: 18px; height: 0; vertical-align: middle; margin-right: 3px; }
+.replay-legend .key.road { border-top: 3px solid #3a2f25; }
+.replay-legend .key.bridge { border-top: 3px dashed #3a2f25; }
+.replay-legend .key.ramp { width: 60px; height: 8px; background: linear-gradient(to right, rgba(214,208,200,.35), rgba(92,52,140,.85)); }
+.replay .strip { display: block; width: 100%; height: 110px; background: #f6f5f1; border-radius: 6px; cursor: pointer; touch-action: none; }
+.replay-ctrl { position: sticky; bottom: -10px; display: flex; align-items: center; gap: 12px; margin-top: 8px; padding: 6px 0; background: #fff; }
+.replay-ctrl input { flex: 1; }
+.replay-play { font-size: 13px; padding: 4px 12px; }
+.replay-readout { margin: 4px 0 0; font-size: 13px; font-variant-numeric: tabular-nums; }
+.replay-progress { margin: 0 0 6px; font-size: 12px; color: var(--muted); }
+.replay-now { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 6px; margin: 0; }
+.replay-now div { padding: 4px 9px; border-radius: 7px; background: var(--soft); }
+.replay-now dt { font-size: 11px; line-height: 1.4; color: var(--muted); }
+.replay-now dd { margin: 0; font-size: 14px; line-height: 1.35; font-weight: 700; white-space: nowrap; }
+.replay-note { margin: 4px 0 0; font-size: 11px; color: var(--muted); }
+.replay-speed { font-size: 13px; padding: 3px 4px; }
+
+/* 計算中の知らせ（タイムラインのページ）。順位の一覧の上に、何をしているかと、段階ごとに進むバーを出す。
+   計算中は、古い一覧を薄くして押せなくする（付け直している途中だと分かるように） */
+#busy { margin: 6px 16px 8px; padding: 8px 10px; border-radius: 8px; background: #eef3fb; color: #1f3b66; font-size: 13px; }
+#busy[hidden] { display: none; }
+#busy .busy-bar { margin-top: 6px; height: 6px; border-radius: 3px; background: #d5e0f0; overflow: hidden; }
+#busy .busy-bar i { display: block; height: 100%; width: 0; background: #2f6fd6; border-radius: 3px; transition: width 0.4s ease; }
+#ranking.busy, #summary.busy, #count.busy { opacity: 0.35; pointer-events: none; transition: opacity 0.2s; }

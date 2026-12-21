@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>峠の通信簿</title>
+    <meta name="description" content="全国の国道・県道を、酔いやすさと走りにくさで採点した地図" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="峠の通信簿" />
+    <meta property="og:description" content="全国の国道・県道を、酔いやすさと走りにくさで採点した地図" />
+    <!-- OGP_IMAGE（公開するときに入る。vite.config.js） -->
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314213d'/%3E%3Cpath d='M9 27c0-6 14-5 14-11S9 12 9 5' fill='none' stroke='%23f2994a' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <aside id="sidebar">
+      <div id="head">
+        <div id="brand">
+          <h1>峠の通信簿</h1>
+          <button type="button" id="help" aria-expanded="false" aria-controls="help-body" aria-label="この地図について" title="この地図について">?</button>
+          
+          <select id="prefs" aria-label="都道府県" autocomplete="off"></select>
+        </div>
+
+        <!-- 地図の説明。「?」を押したときだけ出す -->
+        <div id="help-body" hidden>
+          <p>全国の国道・県道を、酔いやすさ（カーブ）と走りにくさで採点した地図です。線の太さは、道の幅を表します。</p>
+          <p id="legend-note" hidden>色分けは、上位 100 の区間だけに出しています。</p>
+          <!-- README_LINK（公開するときに入る。vite.config.js） -->
+        </div>
+        <!-- モードの切り替え（カーブ、走りにくさ）。カーブのほかのモードの計算がある県（と全国）だけに出す。ボタンは、計算のあるモードだけ
+             （全国は、カーブと走りにくさ） -->
+        <div class="field" id="view-field" hidden>
+          <div class="seg" role="group" aria-label="地図の見方">
+            <button type="button" data-view="curve" aria-pressed="true">カーブ</button>
+            <button type="button" data-view="difficulty" aria-pressed="false">走りにくさ</button>
+          </div>
+        </div>
+        <!-- 計算の細かい設定。ふだんは閉じておき、押したときだけ開く。使える設定がない県では、出さない -->
+        <details class="field" id="settings" hidden>
+          <summary>設定</summary>
+          <div id="mode-field" hidden><label class="check"><input type="checkbox" id="lane" autocomplete="off" /><span>狭い道は遅めに走る</span></label></div>
+          <div id="long-field"><label class="check"><input type="checkbox" id="long" autocomplete="off" /><span>長く続く揺れも数える</span></label></div>
+          <div id="unpaved-field" hidden><label class="check"><input type="checkbox" id="unpaved" autocomplete="off" /><span>未舗装の道も含める</span></label></div>
+          <div id="updown-field">
+            <label for="updown">アップダウン（試作）</label>
+            <select id="updown" autocomplete="off">
+              <option value="">数えない</option>
+              <option value="1">順位に掛ける</option>
+              <option value="order">アップダウンの順</option>
+            </select>
+          </div>
+        </details>
+      </div>
+
+      <div id="legend">
+        <span class="name" id="legend-name">線の色：揺れの強さ（m/s²）</span>
+        <div id="ramp"></div>
+        <div id="ticks"></div>
+      </div>
+
+      <div id="list-head">
+        <h2 id="list-title">酔い道の順位</h2>
+        <span id="count">読み込み中…</span>
+      </div>
+      <ol id="ranking"></ol>
+    </aside>
+
+    <main id="stage">
+      <div id="resizer" role="separator" aria-orientation="vertical" aria-label="左の列の幅" tabindex="0" title="ドラッグで幅を変える（ダブルクリックで戻す）"></div>
+      <div id="map"></div>
+      <section id="detail" hidden aria-live="polite">
+        <button type="button" id="close" aria-label="閉じる">×</button>
+        <div id="detail-body"></div>
+      </section>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

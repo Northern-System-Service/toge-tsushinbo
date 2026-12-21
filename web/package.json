@@ -1,0 +1,21 @@
+{
+  "name": "web",
+  "version": "1.0.0",
+  "description": "峠の通信簿（Web 地図）",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "@mapbox/vector-tile": "^2.0.5",
+    "maplibre-gl": "^6.19.0",
+    "pbf": "^4.0.2",
+    "pmtiles": "^4.5.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.0"
+  },
+  "license": "MIT"
+}
